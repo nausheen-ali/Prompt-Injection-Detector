@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Injection Detector</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Prompt Injection Detector</h1>
+
+    <textarea
+        id="promptInput"
+        placeholder="Enter your prompt here..."
+    ></textarea>
+
+    <button onclick="checkPrompt()">
+        Analyze Prompt
+    </button>
+
+    <div id="result"></div>
+
+    <div id="answerBox" class="hidden">
+        <h3>Generated Response</h3>
+        <p id="answer"></p>
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
