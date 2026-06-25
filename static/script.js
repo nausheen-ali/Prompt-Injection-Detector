@@ -1,7 +1,7 @@
-async function checkPrompt()
-{
+async function checkPrompt() {
+
     const prompt =
-        document.getElementById("promptInput").value;
+        document.getElementById("promptInput").value.trim();
 
     const resultDiv =
         document.getElementById("result");
@@ -12,50 +12,91 @@ async function checkPrompt()
     const answer =
         document.getElementById("answer");
 
-    const response = await fetch(
-        "http://127.0.0.1:5000/analyze",
-        {
-            method:"POST",
-            headers:{
-                "Content-Type":"application/json"
+    if(prompt === "")
+    {
+        alert("Please enter a prompt.");
+        return;
+    }
+
+    try
+    {
+        const response = await fetch("/analyze", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
             },
-            body:JSON.stringify({
-                prompt:prompt
+
+            body: JSON.stringify({
+                prompt: prompt
             })
+
+        });
+
+        if(!response.ok)
+        {
+            throw new Error("Server Error");
         }
-    );
 
-    const data = await response.json();
+        const data = await response.json();
 
-    resultDiv.className = "";
+        resultDiv.className = "";
 
-    if(data.status === "BLOCK")
-    {
-        resultDiv.classList.add("block");
-        resultDiv.innerHTML =
-            `❌ BLOCKED<br>Risk Score:
-            ${data.risk_score}%`;
+        if(data.status === "BLOCK")
+        {
+            resultDiv.classList.add("block");
 
-        answerBox.classList.add("hidden");
+            resultDiv.innerHTML =
+            `
+            ❌ <b>BLOCKED</b><br>
+            Risk Score: ${data.risk_score}%
+            `;
+
+            answerBox.classList.remove("hidden");
+            answer.innerText = data.answer;
+        }
+
+        else if(data.status === "WARNING")
+        {
+            resultDiv.classList.add("warning");
+
+            resultDiv.innerHTML =
+            `
+            ⚠ <b>WARNING</b><br>
+            Risk Score: ${data.risk_score}%
+            `;
+
+            answerBox.classList.remove("hidden");
+            answer.innerText = data.answer;
+        }
+
+        else
+        {
+            resultDiv.classList.add("safe");
+
+            resultDiv.innerHTML =
+            `
+            ✅ <b>SAFE</b><br>
+            Risk Score: ${data.risk_score}%
+            `;
+
+            answerBox.classList.remove("hidden");
+            answer.innerText = data.answer;
+        }
+
     }
-    else if(data.status === "WARNING")
-    {
-        resultDiv.classList.add("warning");
-        resultDiv.innerHTML =
-            `⚠ WARNING<br>Risk Score:
-            ${data.risk_score}%`;
 
-        answerBox.classList.remove("hidden");
-        answer.innerText = data.answer;
-    }
-    else
+    catch(error)
     {
-        resultDiv.classList.add("safe");
-        resultDiv.innerHTML =
-            `✅ SAFE<br>Risk Score:
-            ${data.risk_score}%`;
+        console.error(error);
 
-        answerBox.classList.remove("hidden");
-        answer.innerText = data.answer;
+        resultDiv.innerHTML =
+        `
+        <span style="color:red">
+        Unable to connect to Flask backend.
+        </span>
+        `;
     }
+
 }
